@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Меню / Панель інструментів -->
+    <div class="toolbar">
+        <button id="btnNew">Створити</button>
+        <label for="fileInput">Відкрити</label>
+        <input type="file" id="fileInput" accept=".txt">
+        <button id="btnSave">Зберегти</button>
+        <button id="btnPrint">Друк</button>
+        <button id="btnAbout">Про розробника</button>
+        <button id="btnExit" class="exit-btn">Вихід</button>
+    </div>
+
+    <!-- Інтерфейс шифрування -->
+    <div class="container" id="appContainer">
+        <div class="controls">
+            <div>
+                <label for="cipherKey">Ключ (зсув):</label>
+                <input type="number" id="cipherKey" value="3" placeholder="Введіть ключ">
+            </div>
+            <button class="action-btn" id="btnEncrypt">Зашифрувати </button>
+            <button class="action-btn" id="btnDecrypt">Розшифрувати </button>
+        </div>
+
+        <div class="work-area">
+            <div class="box">
+                <label for="inputText">Вхідний текст (Відкритий текст):</label>
+                <textarea id="inputText" placeholder="Введіть текст або завантажте з файлу..."></textarea>
+            </div>
+            <div class="box">
+                <label for="outputText">Результат (Шифротекст):</label>
+                <textarea id="outputText" readonly placeholder="Тут з'явиться результат..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Підключення головного скрипта як модуля -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
