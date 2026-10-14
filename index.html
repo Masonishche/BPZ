@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Криптосистема - Лабораторні роботи</title>
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -22,8 +22,6 @@
 
     <!-- Інтерфейс шифрування -->
     <div class="container" id="appContainer">
-        <!-- Інтерфейс шифрування -->
-    <div class="container" id="appContainer">
         
         <!-- ВИБІР АЛГОРИТМУ -->
         <div class="controls" style="background: #e9ecef; padding: 15px; border-radius: 5px;">
@@ -31,6 +29,7 @@
             <select id="algorithmSelect" style="padding: 8px; border-radius: 4px; font-size: 16px;">
                 <option value="caesar">Шифр Цезаря (Лабораторна 1)</option>
                 <option value="trithemius">Шифр Тритеміуса (Лабораторна 2)</option>
+                <option value="book">Книжковий шифр (Лабораторна 3)</option>
             </select>
         </div>
 
@@ -38,38 +37,56 @@
             <!-- БЛОК НАЛАШТУВАНЬ: ЦЕЗАР -->
             <div id="caesarSettings" class="key-inputs">
                 <label for="cipherKey">Ключ (зсув):</label>
-                <input type="number" id="cipherKey" value="3">
+                <input type="number" id="cipherKey" value="3" style="width: 80px; padding: 5px;">
             </div>
 
             <!-- БЛОК НАЛАШТУВАНЬ: ТРИТЕМІУС (за замовчуванням прихований) -->
             <div id="trithemiusSettings" class="key-inputs" style="display: none; align-items: center; flex-wrap: wrap;">
                 <label for="keyType">Тип ключа:</label>
-                <select id="keyType">
+                <select id="keyType" style="padding: 5px;">
                     <option value="linear">Лінійне (A*p + B)</option>
                     <option value="nonlinear">Нелінійне (A*p² + B*p + C)</option>
                     <option value="motto">Гасло (Текст)</option>
                 </select>
 
                 <div id="linearInputs" class="key-inputs">
-                    <input type="number" id="linA" placeholder="A" value="1">
-                    <input type="number" id="linB" placeholder="B" value="2">
+                    <input type="number" id="linA" placeholder="A" value="1" style="width: 60px; padding: 5px;">
+                    <input type="number" id="linB" placeholder="B" value="2" style="width: 60px; padding: 5px;">
                 </div>
 
                 <div id="nonlinearInputs" class="key-inputs" style="display: none;">
-                    <input type="number" id="nonA" placeholder="A" value="1">
-                    <input type="number" id="nonB" placeholder="B" value="2">
-                    <input type="number" id="nonC" placeholder="C" value="3">
+                    <input type="number" id="nonA" placeholder="A" value="1" style="width: 60px; padding: 5px;">
+                    <input type="number" id="nonB" placeholder="B" value="2" style="width: 60px; padding: 5px;">
+                    <input type="number" id="nonC" placeholder="C" value="3" style="width: 60px; padding: 5px;">
                 </div>
 
                 <div id="mottoInputs" class="key-inputs" style="display: none;">
-                    <input type="text" id="mottoText" placeholder="Введіть гасло" value="СЕКРЕТ">
+                    <input type="text" id="mottoText" placeholder="Введіть гасло" value="СЕКРЕТ" style="padding: 5px;">
+                </div>
+            </div>
+            
+            <!-- БЛОК НАЛАШТУВАНЬ: КНИЖКОВИЙ ШИФР (за замовчуванням прихований) -->
+            <div id="bookSettings" class="key-inputs" style="display: none; align-items: center; gap: 15px; width: 100%;">
+                <div style="display: flex; gap: 15px;">
+                    <div>
+                        <label for="gridCols" style="display: block; font-size: 12px; margin-bottom: 2px;">Стовпців:</label>
+                        <input type="number" id="gridCols" value="10" style="width: 70px; padding: 5px;">
+                    </div>
+                    <div>
+                        <label for="gridRows" style="display: block; font-size: 12px; margin-bottom: 2px;">Рядків:</label>
+                        <input type="number" id="gridRows" value="10" style="width: 70px; padding: 5px;">
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <label for="poemText" style="display: block; font-size: 12px; margin-bottom: 2px;">Вірш (Ключ):</label>
+                    <textarea id="poemText" style="width: 100%; height: 40px; padding: 5px; resize: none;" placeholder="Як помру то поховайте мене на могилі..."></textarea>
                 </div>
             </div>
 
             <!-- КНОПКИ ДІЙ -->
-            <div style="margin-left: auto;">
-                <button class="action-btn" id="btnEncrypt">Зашифрувати </button>
-                <button class="action-btn" id="btnDecrypt">Розшифрувати </button>
+            <div style="margin-left: auto; display: flex; gap: 10px; margin-top: 10px;">
+                <button class="action-btn" id="btnEncrypt">Зашифрувати</button>
+                <button class="action-btn" id="btnDecrypt">Розшифрувати</button>
             </div>
         </div>
 
@@ -85,7 +102,6 @@
         </div>
     </div>
 
-    <!-- Підключення головного скрипта як модуля -->
     <script type="module" src="js/main.js"></script>
 </body>
 </html>

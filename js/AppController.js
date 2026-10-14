@@ -10,6 +10,7 @@ export class AppController {
         
         this.initDOM();
         this.attachEvents();
+        this.updateAlgorithmUI();
     }
 
     initDOM() {
@@ -29,7 +30,8 @@ export class AppController {
             algorithmSelect: document.getElementById('algorithmSelect'),
             caesarSettings: document.getElementById('caesarSettings'),
             trithemiusSettings: document.getElementById('trithemiusSettings'),
-            keyType: document.getElementById('keyType')
+            keyType: document.getElementById('keyType'),
+            bookSettings: document.getElementById('bookSettings')
         };
     }
 
@@ -44,17 +46,10 @@ export class AppController {
         this.els.btnEncrypt.addEventListener('click', () => this.processData('encrypt'));
         this.els.btnDecrypt.addEventListener('click', () => this.processData('decrypt'));
 
+        // Перемикання алгоритмів
         this.els.algorithmSelect.addEventListener('change', (e) => {
             this.currentAlgorithm = e.target.value;
-            
-            this.els.caesarSettings.style.display = 'none';
-            this.els.trithemiusSettings.style.display = 'none';
-
-            if (this.currentAlgorithm === 'caesar') {
-                this.els.caesarSettings.style.display = 'flex';
-            } else if (this.currentAlgorithm === 'trithemius') {
-                this.els.trithemiusSettings.style.display = 'flex';
-            }
+            this.updateAlgorithmUI();
         });
 
         this.els.keyType.addEventListener('change', (e) => {
@@ -68,6 +63,20 @@ export class AppController {
         });
     }
 
+    updateAlgorithmUI() {
+        this.els.caesarSettings.style.display = 'none';
+        this.els.trithemiusSettings.style.display = 'none';
+        if (this.els.bookSettings) this.els.bookSettings.style.display = 'none';
+
+        if (this.currentAlgorithm === 'caesar') {
+            this.els.caesarSettings.style.display = 'flex';
+        } else if (this.currentAlgorithm === 'trithemius') {
+            this.els.trithemiusSettings.style.display = 'flex';
+        } else if (this.currentAlgorithm === 'book' && this.els.bookSettings) {
+            this.els.bookSettings.style.display = 'flex';
+        }
+    }
+
     processData(action) {
         const text = this.els.input.value;
         if (!text) {
@@ -77,7 +86,6 @@ export class AppController {
 
         let keyParam;
 
-        // Збираємо ключ залежно від поточного алгоритму
         if (this.currentAlgorithm === 'caesar') {
             keyParam = document.getElementById('cipherKey').value;
         } 
@@ -95,6 +103,13 @@ export class AppController {
             } else if (type === 'motto') {
                 keyParam.text = document.getElementById('mottoText').value;
             }
+        }
+        else if (this.currentAlgorithm === 'book') {
+            keyParam = {
+                poem: document.getElementById('poemText').value,
+                cols: document.getElementById('gridCols').value,
+                rows: document.getElementById('gridRows').value
+            };
         }
 
         try {
@@ -146,7 +161,7 @@ export class AppController {
     }
 
     showAbout() {
-        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус");
+        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий");
     }
 
     exitSystem() {
