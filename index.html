@@ -22,13 +22,55 @@
 
     <!-- Інтерфейс шифрування -->
     <div class="container" id="appContainer">
+        <!-- Інтерфейс шифрування -->
+    <div class="container" id="appContainer">
+        
+        <!-- ВИБІР АЛГОРИТМУ -->
+        <div class="controls" style="background: #e9ecef; padding: 15px; border-radius: 5px;">
+            <label for="algorithmSelect" style="font-weight: bold;">Оберіть алгоритм:</label>
+            <select id="algorithmSelect" style="padding: 8px; border-radius: 4px; font-size: 16px;">
+                <option value="caesar">Шифр Цезаря (Лабораторна 1)</option>
+                <option value="trithemius">Шифр Тритеміуса (Лабораторна 2)</option>
+            </select>
+        </div>
+
         <div class="controls">
-            <div>
+            <!-- БЛОК НАЛАШТУВАНЬ: ЦЕЗАР -->
+            <div id="caesarSettings" class="key-inputs">
                 <label for="cipherKey">Ключ (зсув):</label>
-                <input type="number" id="cipherKey" value="3" placeholder="Введіть ключ">
+                <input type="number" id="cipherKey" value="3">
             </div>
-            <button class="action-btn" id="btnEncrypt">Зашифрувати </button>
-            <button class="action-btn" id="btnDecrypt">Розшифрувати </button>
+
+            <!-- БЛОК НАЛАШТУВАНЬ: ТРИТЕМІУС (за замовчуванням прихований) -->
+            <div id="trithemiusSettings" class="key-inputs" style="display: none; align-items: center; flex-wrap: wrap;">
+                <label for="keyType">Тип ключа:</label>
+                <select id="keyType">
+                    <option value="linear">Лінійне (A*p + B)</option>
+                    <option value="nonlinear">Нелінійне (A*p² + B*p + C)</option>
+                    <option value="motto">Гасло (Текст)</option>
+                </select>
+
+                <div id="linearInputs" class="key-inputs">
+                    <input type="number" id="linA" placeholder="A" value="1">
+                    <input type="number" id="linB" placeholder="B" value="2">
+                </div>
+
+                <div id="nonlinearInputs" class="key-inputs" style="display: none;">
+                    <input type="number" id="nonA" placeholder="A" value="1">
+                    <input type="number" id="nonB" placeholder="B" value="2">
+                    <input type="number" id="nonC" placeholder="C" value="3">
+                </div>
+
+                <div id="mottoInputs" class="key-inputs" style="display: none;">
+                    <input type="text" id="mottoText" placeholder="Введіть гасло" value="СЕКРЕТ">
+                </div>
+            </div>
+
+            <!-- КНОПКИ ДІЙ -->
+            <div style="margin-left: auto;">
+                <button class="action-btn" id="btnEncrypt">Зашифрувати </button>
+                <button class="action-btn" id="btnDecrypt">Розшифрувати </button>
+            </div>
         </div>
 
         <div class="work-area">

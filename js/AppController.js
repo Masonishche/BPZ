@@ -1,11 +1,13 @@
 /**
  * Клас-контролер.
  * Відповідає за зв'язок між HTML-інтерфейсом та алгоритмом шифрування.
- * Цей файл ви не будете змінювати у майбутніх лабораторних.
+ * Підтримує перемикання між кількома алгоритмами.
  */
 export class AppController {
-    constructor(cipherInstance) {
-        this.cipher = cipherInstance;
+    constructor(ciphers) {
+        this.ciphers = ciphers;
+        this.currentAlgorithm = 'caesar';
+        
         this.initDOM();
         this.attachEvents();
     }
@@ -14,7 +16,6 @@ export class AppController {
         this.els = {
             input: document.getElementById('inputText'),
             output: document.getElementById('outputText'),
-            key: document.getElementById('cipherKey'),
             fileInput: document.getElementById('fileInput'),
             btnNew: document.getElementById('btnNew'),
             btnSave: document.getElementById('btnSave'),
@@ -23,7 +24,12 @@ export class AppController {
             btnExit: document.getElementById('btnExit'),
             btnEncrypt: document.getElementById('btnEncrypt'),
             btnDecrypt: document.getElementById('btnDecrypt'),
-            appContainer: document.getElementById('appContainer')
+            appContainer: document.getElementById('appContainer'),
+            
+            algorithmSelect: document.getElementById('algorithmSelect'),
+            caesarSettings: document.getElementById('caesarSettings'),
+            trithemiusSettings: document.getElementById('trithemiusSettings'),
+            keyType: document.getElementById('keyType')
         };
     }
 
@@ -37,6 +43,70 @@ export class AppController {
 
         this.els.btnEncrypt.addEventListener('click', () => this.processData('encrypt'));
         this.els.btnDecrypt.addEventListener('click', () => this.processData('decrypt'));
+
+        this.els.algorithmSelect.addEventListener('change', (e) => {
+            this.currentAlgorithm = e.target.value;
+            
+            this.els.caesarSettings.style.display = 'none';
+            this.els.trithemiusSettings.style.display = 'none';
+
+            if (this.currentAlgorithm === 'caesar') {
+                this.els.caesarSettings.style.display = 'flex';
+            } else if (this.currentAlgorithm === 'trithemius') {
+                this.els.trithemiusSettings.style.display = 'flex';
+            }
+        });
+
+        this.els.keyType.addEventListener('change', (e) => {
+            document.getElementById('linearInputs').style.display = 'none';
+            document.getElementById('nonlinearInputs').style.display = 'none';
+            document.getElementById('mottoInputs').style.display = 'none';
+
+            if (e.target.value === 'linear') document.getElementById('linearInputs').style.display = 'flex';
+            if (e.target.value === 'nonlinear') document.getElementById('nonlinearInputs').style.display = 'flex';
+            if (e.target.value === 'motto') document.getElementById('mottoInputs').style.display = 'flex';
+        });
+    }
+
+    processData(action) {
+        const text = this.els.input.value;
+        if (!text) {
+            alert("Будь ласка, введіть текст або відкрийте файл.");
+            return;
+        }
+
+        let keyParam;
+
+        // Збираємо ключ залежно від поточного алгоритму
+        if (this.currentAlgorithm === 'caesar') {
+            keyParam = document.getElementById('cipherKey').value;
+        } 
+        else if (this.currentAlgorithm === 'trithemius') {
+            const type = this.els.keyType.value;
+            keyParam = { type: type };
+            
+            if (type === 'linear') {
+                keyParam.A = parseInt(document.getElementById('linA').value, 10);
+                keyParam.B = parseInt(document.getElementById('linB').value, 10);
+            } else if (type === 'nonlinear') {
+                keyParam.A = parseInt(document.getElementById('nonA').value, 10);
+                keyParam.B = parseInt(document.getElementById('nonB').value, 10);
+                keyParam.C = parseInt(document.getElementById('nonC').value, 10);
+            } else if (type === 'motto') {
+                keyParam.text = document.getElementById('mottoText').value;
+            }
+        }
+
+        try {
+            const activeCipher = this.ciphers[this.currentAlgorithm];
+            let result = action === 'encrypt' 
+                ? activeCipher.encrypt(text, keyParam) 
+                : activeCipher.decrypt(text, keyParam);
+                
+            this.els.output.value = result;
+        } catch (error) {
+            alert(error.message);
+        }
     }
 
     createNew() {
@@ -76,34 +146,12 @@ export class AppController {
     }
 
     showAbout() {
-        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПоточний алгоритм: " + this.cipher.constructor.name);
+        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус");
     }
 
     exitSystem() {
         if (confirm("Ви дійсно хочете вийти з системи?")) {
             this.els.appContainer.innerHTML = "<h2 style='text-align:center; padding: 50px;'>Роботу системи завершено.</h2>";
-        }
-    }
-
-    processData(action) {
-        const text = this.els.input.value;
-        const key = this.els.key.value;
-        
-        if (!text) {
-            alert("Будь ласка, введіть текст або відкрийте файл.");
-            return;
-        }
-
-        try {
-            let result;
-            if (action === 'encrypt') {
-                result = this.cipher.encrypt(text, key);
-            } else {
-                result = this.cipher.decrypt(text, key);
-            }
-            this.els.output.value = result;
-        } catch (error) {
-            alert(error.message);
         }
     }
 }
