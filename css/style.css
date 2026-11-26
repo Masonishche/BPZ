@@ -32,3 +32,85 @@ textarea { width: 100%; height: 300px; padding: 10px; border: 1px solid var(--bo
     .toolbar, .controls { display: none; }
     .container { box-shadow: none; margin: 0; padding: 0; }
 }
+
+/* ============================================================
+   Лабораторна 4: DES
+   ============================================================ */
+:root { --sym-accent: #6f42c1; --sym-bg: #f8f5ff; --sym-border: #d9ccf2; }
+
+.sym-settings {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 15px;
+    background: var(--sym-bg);
+    border: 1px solid var(--sym-border);
+    border-left: 4px solid var(--sym-accent);
+    border-radius: 6px;
+}
+
+.sym-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sym-field.sym-wide { grid-column: span 2; }
+.sym-field label { font-size: 12px; font-weight: bold; color: #444; }
+
+.sym-settings select,
+.sym-settings input[type="text"] {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    background: white;
+    box-sizing: border-box;
+}
+.sym-settings input[type="text"] { font-family: monospace; letter-spacing: 0.5px; }
+.sym-settings select:focus,
+.sym-settings input[type="text"]:focus {
+    outline: none;
+    border-color: var(--sym-accent);
+    box-shadow: 0 0 0 2px rgba(111, 66, 193, 0.2);
+}
+
+.sym-input-group { display: flex; gap: 8px; }
+.sym-input-group input[type="text"] { flex: 1; min-width: 0; }
+.sym-input-group select { width: 90px; }
+
+.sym-field.is-disabled { opacity: 0.5; }
+.sym-settings input:disabled,
+.sym-settings select:disabled { background: #eee; cursor: not-allowed; }
+
+.sym-footer {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.sym-info {
+    font-size: 12px;
+    color: var(--sym-accent);
+    background: white;
+    border: 1px dashed var(--sym-border);
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+
+.secondary-btn {
+    background: white;
+    color: var(--sym-accent);
+    border: 1px solid var(--sym-accent);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.secondary-btn:hover { background: var(--sym-accent); color: white; }
+
+/* Перенесення кнопок дій під блок налаштувань, коли він займає всю ширину */
+.controls:has(.sym-settings[style*="grid"]) { flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+    .sym-settings { grid-template-columns: 1fr; }
+    .sym-field.sym-wide, .sym-footer { grid-column: span 1; }
+}

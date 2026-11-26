@@ -30,6 +30,7 @@
                 <option value="caesar">Шифр Цезаря (Лабораторна 1)</option>
                 <option value="trithemius">Шифр Тритеміуса (Лабораторна 2)</option>
                 <option value="book">Книжковий шифр (Лабораторна 3)</option>
+                <option value="des">Шифр DES (Лабораторна 4)</option>
             </select>
         </div>
 
@@ -80,6 +81,53 @@
                 <div style="flex: 1;">
                     <label for="poemText" style="display: block; font-size: 12px; margin-bottom: 2px;">Вірш (Ключ):</label>
                     <textarea id="poemText" style="width: 100%; height: 40px; padding: 5px; resize: none;" placeholder="Як помру то поховайте мене на могилі..."></textarea>
+                </div>
+            </div>
+
+            <!-- БЛОК НАЛАШТУВАНЬ: DES (за замовчуванням прихований) -->
+            <div id="desSettings" class="sym-settings" style="display: none;">
+                <div class="sym-field sym-half">
+                    <label for="symMode">Режим:</label>
+                    <select id="symMode">
+                        <option value="ECB">ECB — кодова книга</option>
+                        <option value="CBC" selected>CBC — зчеплення блоків</option>
+                        <option value="CFB">CFB — зворотний зв'язок за шифротекстом</option>
+                        <option value="OFB">OFB — зворотний зв'язок за виходом</option>
+                        <option value="CTR">CTR — лічильник</option>
+                    </select>
+                </div>
+                <div class="sym-field sym-half">
+                    <label for="symOutputFormat">Формат шифротексту:</label>
+                    <select id="symOutputFormat">
+                        <option value="hex">HEX</option>
+                        <option value="base64">Base64</option>
+                    </select>
+                </div>
+
+                <div class="sym-field sym-wide">
+                    <label for="symKey">Ключ:</label>
+                    <div class="sym-input-group">
+                        <input type="text" id="symKey" value="ABCDEFGH" spellcheck="false">
+                        <select id="symKeyFormat" title="Формат ключа">
+                            <option value="text">Текст</option>
+                            <option value="hex">HEX</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="sym-field sym-wide" id="symIvField">
+                    <label for="symIv">Вектор ініціалізації (IV):</label>
+                    <div class="sym-input-group">
+                        <input type="text" id="symIv" value="ABCDEFGH" spellcheck="false">
+                        <select id="symIvFormat" title="Формат IV">
+                            <option value="text">Текст</option>
+                            <option value="hex">HEX</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sym-footer">
+                    <span id="symInfo" class="sym-info"></span>
+                    <button type="button" id="btnGenerateKey" class="secondary-btn">Згенерувати ключ та IV</button>
                 </div>
             </div>
 

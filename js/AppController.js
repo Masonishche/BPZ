@@ -3,6 +3,8 @@
  * Відповідає за зв'язок між HTML-інтерфейсом та алгоритмом шифрування.
  * Підтримує перемикання між кількома алгоритмами.
  */
+import { DESCipher } from './ciphers/DESCipher.js';
+
 export class AppController {
     constructor(ciphers) {
         this.ciphers = ciphers;
@@ -31,7 +33,19 @@ export class AppController {
             caesarSettings: document.getElementById('caesarSettings'),
             trithemiusSettings: document.getElementById('trithemiusSettings'),
             keyType: document.getElementById('keyType'),
-            bookSettings: document.getElementById('bookSettings')
+            bookSettings: document.getElementById('bookSettings'),
+
+            // Лабораторна 4: DES
+            desSettings: document.getElementById('desSettings'),
+            symMode: document.getElementById('symMode'),
+            symOutputFormat: document.getElementById('symOutputFormat'),
+            symKey: document.getElementById('symKey'),
+            symKeyFormat: document.getElementById('symKeyFormat'),
+            symIv: document.getElementById('symIv'),
+            symIvFormat: document.getElementById('symIvFormat'),
+            symIvField: document.getElementById('symIvField'),
+            symInfo: document.getElementById('symInfo'),
+            btnGenerateKey: document.getElementById('btnGenerateKey')
         };
     }
 
@@ -61,12 +75,36 @@ export class AppController {
             if (e.target.value === 'nonlinear') document.getElementById('nonlinearInputs').style.display = 'flex';
             if (e.target.value === 'motto') document.getElementById('mottoInputs').style.display = 'flex';
         });
+
+        // Лабораторна 4: події блоку DES
+        if (this.els.desSettings) {
+            this.els.symMode.addEventListener('change', () => this.updateSymmetricInfo());
+            this.els.btnGenerateKey.addEventListener('click', () => {
+                const gen = DESCipher.generate();
+                this.els.symKey.value = gen.key;
+                this.els.symIv.value = gen.iv;
+                this.els.symKeyFormat.value = 'hex';
+                this.els.symIvFormat.value = 'hex';
+            });
+        }
+    }
+
+    /** Підказка про розміри ключа/блоку та блокування IV для режиму ECB */
+    updateSymmetricInfo() {
+        const isEcb = this.els.symMode.value === 'ECB';
+        this.els.symInfo.textContent =
+            `DES: блок ${DESCipher.BLOCK_SIZE} байт, ключ ${DESCipher.KEY_SIZE} байт` +
+            (isEcb ? ' · ECB не використовує IV' : `, IV ${DESCipher.BLOCK_SIZE} байт`);
+        this.els.symIv.disabled = isEcb;
+        this.els.symIvFormat.disabled = isEcb;
+        this.els.symIvField.classList.toggle('is-disabled', isEcb);
     }
 
     updateAlgorithmUI() {
         this.els.caesarSettings.style.display = 'none';
         this.els.trithemiusSettings.style.display = 'none';
         if (this.els.bookSettings) this.els.bookSettings.style.display = 'none';
+        if (this.els.desSettings) this.els.desSettings.style.display = 'none';
 
         if (this.currentAlgorithm === 'caesar') {
             this.els.caesarSettings.style.display = 'flex';
@@ -74,6 +112,9 @@ export class AppController {
             this.els.trithemiusSettings.style.display = 'flex';
         } else if (this.currentAlgorithm === 'book' && this.els.bookSettings) {
             this.els.bookSettings.style.display = 'flex';
+        } else if (this.currentAlgorithm === 'des' && this.els.desSettings) {
+            this.els.desSettings.style.display = 'grid';
+            this.updateSymmetricInfo();
         }
     }
 
@@ -109,6 +150,16 @@ export class AppController {
                 poem: document.getElementById('poemText').value,
                 cols: document.getElementById('gridCols').value,
                 rows: document.getElementById('gridRows').value
+            };
+        }
+        else if (this.currentAlgorithm === 'des') {
+            keyParam = {
+                mode: this.els.symMode.value,
+                key: this.els.symKey.value,
+                keyFormat: this.els.symKeyFormat.value,
+                iv: this.els.symIv.value,
+                ivFormat: this.els.symIvFormat.value,
+                outputFormat: this.els.symOutputFormat.value
             };
         }
 
@@ -161,7 +212,7 @@ export class AppController {
     }
 
     showAbout() {
-        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий");
+        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий, DES");
     }
 
     exitSystem() {
