@@ -31,6 +31,7 @@
                 <option value="trithemius">Шифр Тритеміуса (Лабораторна 2)</option>
                 <option value="book">Книжковий шифр (Лабораторна 3)</option>
                 <option value="des">Шифр DES (Лабораторна 4)</option>
+                <option value="rsa">Шифр RSA (Лабораторна 5)</option>
             </select>
         </div>
 
@@ -131,6 +132,33 @@
                 </div>
             </div>
 
+            <!-- БЛОК НАЛАШТУВАНЬ: RSA (за замовчуванням прихований) -->
+            <div id="rsaSettings" class="rsa-settings" style="display: none;">
+                <div class="rsa-field">
+                    <label for="rsaDataFormat">Формат даних:</label>
+                    <select id="rsaDataFormat">
+                        <option value="text">Текст</option>
+                        <option value="numbers">Числа (m &lt; n, через пробіл)</option>
+                    </select>
+                </div>
+                <div class="rsa-field">
+                    <label for="rsaN">Модуль n:</label>
+                    <input type="text" id="rsaN" value="3233" spellcheck="false">
+                </div>
+                <div class="rsa-field rsa-public">
+                    <label for="rsaE">Відкритий ключ — експонента e:</label>
+                    <input type="text" id="rsaE" value="17" spellcheck="false">
+                </div>
+                <div class="rsa-field rsa-private">
+                    <label for="rsaD">Закритий ключ — експонента d:</label>
+                    <input type="text" id="rsaD" value="2753" spellcheck="false">
+                </div>
+                <div class="rsa-footer">
+                    <span id="rsaInfo" class="rsa-info"></span>
+                    <button type="button" id="btnRsaKeys" class="rsa-secondary-btn">Сформувати ключі…</button>
+                </div>
+            </div>
+
             <!-- КНОПКИ ДІЙ -->
             <div style="margin-left: auto; display: flex; gap: 10px; margin-top: 10px;">
                 <button class="action-btn" id="btnEncrypt">Зашифрувати</button>
@@ -149,6 +177,65 @@
             </div>
         </div>
     </div>
+
+    <!-- ДІАЛОГ ФОРМУВАННЯ КЛЮЧІВ RSA -->
+    <dialog id="rsaKeyDialog" class="rsa-dialog">
+        <div class="rsa-dialog-header">
+            <h2>Формування ключів RSA</h2>
+            <button type="button" id="btnRsaClose" class="rsa-close" title="Закрити">&times;</button>
+        </div>
+
+        <div class="rsa-dialog-body">
+            <section class="rsa-panel">
+                <h3>1. Задати p, q, e вручну</h3>
+                <div class="rsa-panel-row">
+                    <div class="rsa-field">
+                        <label for="rsaP">Просте число p:</label>
+                        <input type="text" id="rsaP" value="61" spellcheck="false">
+                    </div>
+                    <div class="rsa-field">
+                        <label for="rsaQ">Просте число q:</label>
+                        <input type="text" id="rsaQ" value="53" spellcheck="false">
+                    </div>
+                    <div class="rsa-field">
+                        <label for="rsaEInput">Відкрита експонента e:</label>
+                        <input type="text" id="rsaEInput" value="17" spellcheck="false">
+                    </div>
+                    <button type="button" id="btnRsaCalc" class="action-btn">Обчислити</button>
+                </div>
+            </section>
+
+            <section class="rsa-panel">
+                <h3>2. Або згенерувати випадкові ключі</h3>
+                <div class="rsa-panel-row">
+                    <div class="rsa-field">
+                        <label for="rsaBits">Довжина модуля n:</label>
+                        <select id="rsaBits">
+                            <option value="16">16 біт</option>
+                            <option value="32">32 біти</option>
+                            <option value="64">64 біти</option>
+                            <option value="128">128 біт</option>
+                            <option value="256">256 біт</option>
+                            <option value="512" selected>512 біт</option>
+                            <option value="1024">1024 біти</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btnRsaRandom" class="action-btn">Згенерувати</button>
+                </div>
+            </section>
+
+            <section class="rsa-panel">
+                <h3>Результат</h3>
+                <div id="rsaResult" class="rsa-result">
+                    <p class="rsa-placeholder">Натисніть «Обчислити» або «Згенерувати».</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="rsa-dialog-footer">
+            <button type="button" id="btnRsaApply" class="action-btn" disabled>Застосувати ключі</button>
+        </div>
+    </dialog>
 
     <script type="module" src="js/main.js"></script>
 </body>

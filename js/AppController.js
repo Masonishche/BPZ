@@ -4,6 +4,7 @@
  * Підтримує перемикання між кількома алгоритмами.
  */
 import { DESCipher } from './ciphers/DESCipher.js';
+import { RSACipher } from './ciphers/RSACipher.js';
 
 export class AppController {
     constructor(ciphers) {
@@ -12,6 +13,7 @@ export class AppController {
         
         this.initDOM();
         this.attachEvents();
+        this.attachRsaEvents();
         this.updateAlgorithmUI();
     }
 
@@ -45,7 +47,26 @@ export class AppController {
             symIvFormat: document.getElementById('symIvFormat'),
             symIvField: document.getElementById('symIvField'),
             symInfo: document.getElementById('symInfo'),
-            btnGenerateKey: document.getElementById('btnGenerateKey')
+            btnGenerateKey: document.getElementById('btnGenerateKey'),
+
+            // Лабораторна 5: RSA
+            rsaSettings: document.getElementById('rsaSettings'),
+            rsaDataFormat: document.getElementById('rsaDataFormat'),
+            rsaN: document.getElementById('rsaN'),
+            rsaE: document.getElementById('rsaE'),
+            rsaD: document.getElementById('rsaD'),
+            rsaInfo: document.getElementById('rsaInfo'),
+            btnRsaKeys: document.getElementById('btnRsaKeys'),
+            rsaKeyDialog: document.getElementById('rsaKeyDialog'),
+            rsaP: document.getElementById('rsaP'),
+            rsaQ: document.getElementById('rsaQ'),
+            rsaEInput: document.getElementById('rsaEInput'),
+            rsaBits: document.getElementById('rsaBits'),
+            btnRsaCalc: document.getElementById('btnRsaCalc'),
+            btnRsaRandom: document.getElementById('btnRsaRandom'),
+            btnRsaApply: document.getElementById('btnRsaApply'),
+            btnRsaClose: document.getElementById('btnRsaClose'),
+            rsaResult: document.getElementById('rsaResult')
         };
     }
 
@@ -89,6 +110,114 @@ export class AppController {
         }
     }
 
+    /* ================= Лабораторна 5: RSA ================= */
+
+    attachRsaEvents() {
+        if (!this.els.rsaSettings) return;
+        this.rsaPendingKeys = null;
+
+        this.els.btnRsaKeys.addEventListener('click', () => this.els.rsaKeyDialog.showModal());
+        this.els.btnRsaClose.addEventListener('click', () => this.els.rsaKeyDialog.close());
+        this.els.btnRsaCalc.addEventListener('click', () => this.rsaCalculateKeys());
+        this.els.btnRsaRandom.addEventListener('click', () => this.rsaGenerateKeys());
+        this.els.btnRsaApply.addEventListener('click', () => this.rsaApplyKeys());
+        [this.els.rsaN, this.els.rsaE, this.els.rsaD, this.els.rsaDataFormat]
+            .forEach(el => el.addEventListener('input', () => this.updateRsaInfo()));
+    }
+
+    /** Обчислення ключів із введених p, q, e */
+    rsaCalculateKeys() {
+        try {
+            const keys = RSACipher.buildKeyPair(this.els.rsaP.value, this.els.rsaQ.value, this.els.rsaEInput.value);
+            this.showRsaResult(keys);
+        } catch (error) {
+            this.showRsaError(error.message);
+        }
+    }
+
+    /** Генерація випадкової пари ключів заданої довжини */
+    rsaGenerateKeys() {
+        const keys = RSACipher.generateKeyPair(parseInt(this.els.rsaBits.value, 10));
+        this.els.rsaP.value = keys.p.toString();
+        this.els.rsaQ.value = keys.q.toString();
+        this.els.rsaEInput.value = keys.e.toString();
+        this.showRsaResult(keys);
+    }
+
+    showRsaResult(keys) {
+        this.rsaPendingKeys = keys;
+        this.els.btnRsaApply.disabled = false;
+
+        const rows = [
+            ['p', 'перше просте число', keys.p],
+            ['q', 'друге просте число', keys.q],
+            ['n = p · q', 'модуль', keys.n],
+            ['φ(n) = (p − 1)(q − 1)', 'функція Ейлера', keys.phi],
+            ['e', 'відкрита експонента, НСД(e, φ(n)) = 1', keys.e],
+            ['d = e⁻¹ mod φ(n)', 'закрита експонента, d · e ≡ 1 (mod φ(n))', keys.d]
+        ];
+        const table = document.createElement('table');
+        table.className = 'rsa-table';
+        for (const [name, hint, value] of rows) {
+            const tr = table.insertRow();
+            const th = document.createElement('th');
+            th.textContent = name;
+            const small = document.createElement('small');
+            small.textContent = hint;
+            th.appendChild(small);
+            tr.appendChild(th);
+            const td = tr.insertCell();
+            td.textContent = value.toString();
+        }
+
+        const keysBox = document.createElement('div');
+        keysBox.className = 'rsa-keys';
+        const pub = document.createElement('div');
+        pub.className = 'rsa-key rsa-key-public';
+        pub.innerHTML = '<strong>Відкритий ключ (e, n)</strong>';
+        pub.append(document.createElement('br'), `(${keys.e}, ${keys.n})`);
+        const priv = document.createElement('div');
+        priv.className = 'rsa-key rsa-key-private';
+        priv.innerHTML = '<strong>Закритий ключ (d, n)</strong>';
+        priv.append(document.createElement('br'), `(${keys.d}, ${keys.n})`);
+        keysBox.append(pub, priv);
+
+        this.els.rsaResult.replaceChildren(table, keysBox);
+    }
+
+    showRsaError(message) {
+        this.rsaPendingKeys = null;
+        this.els.btnRsaApply.disabled = true;
+        const p = document.createElement('p');
+        p.className = 'rsa-error';
+        p.textContent = message;
+        this.els.rsaResult.replaceChildren(p);
+    }
+
+    /** Перенесення сформованих ключів в основне вікно */
+    rsaApplyKeys() {
+        if (!this.rsaPendingKeys) return;
+        this.els.rsaN.value = this.rsaPendingKeys.n.toString();
+        this.els.rsaE.value = this.rsaPendingKeys.e.toString();
+        this.els.rsaD.value = this.rsaPendingKeys.d.toString();
+        this.els.rsaKeyDialog.close();
+        this.updateRsaInfo();
+    }
+
+    updateRsaInfo() {
+        try {
+            const n = RSACipher.toBigInt(this.els.rsaN.value, 'n');
+            const bits = RSACipher.bitLength(n);
+            const k = RSACipher.blockSize(n);
+            const blockText = this.els.rsaDataFormat.value === 'numbers'
+                ? 'кожне число m < n шифрується окремо'
+                : (k > 0 ? `блок тексту: ${k} байт` : 'n замалий для тексту, оберіть «Числа»');
+            this.els.rsaInfo.textContent = `n: ${bits} біт · ${blockText} · шифрування (e, n), розшифрування (d, n)`;
+        } catch {
+            this.els.rsaInfo.textContent = 'Введіть модуль n цілим числом';
+        }
+    }
+
     /** Підказка про розміри ключа/блоку та блокування IV для режиму ECB */
     updateSymmetricInfo() {
         const isEcb = this.els.symMode.value === 'ECB';
@@ -105,6 +234,7 @@ export class AppController {
         this.els.trithemiusSettings.style.display = 'none';
         if (this.els.bookSettings) this.els.bookSettings.style.display = 'none';
         if (this.els.desSettings) this.els.desSettings.style.display = 'none';
+        if (this.els.rsaSettings) this.els.rsaSettings.style.display = 'none';
 
         if (this.currentAlgorithm === 'caesar') {
             this.els.caesarSettings.style.display = 'flex';
@@ -115,6 +245,9 @@ export class AppController {
         } else if (this.currentAlgorithm === 'des' && this.els.desSettings) {
             this.els.desSettings.style.display = 'grid';
             this.updateSymmetricInfo();
+        } else if (this.currentAlgorithm === 'rsa' && this.els.rsaSettings) {
+            this.els.rsaSettings.style.display = 'grid';
+            this.updateRsaInfo();
         }
     }
 
@@ -160,6 +293,16 @@ export class AppController {
                 iv: this.els.symIv.value,
                 ivFormat: this.els.symIvFormat.value,
                 outputFormat: this.els.symOutputFormat.value
+            };
+        }
+        else if (this.currentAlgorithm === 'rsa') {
+            // Шифрування — відкритим ключем (e, n), розшифрування — закритим (d, n)
+            const isEncrypt = action === 'encrypt';
+            keyParam = {
+                exponent: isEncrypt ? this.els.rsaE.value : this.els.rsaD.value,
+                exponentLabel: isEncrypt ? 'e' : 'd',
+                n: this.els.rsaN.value,
+                dataFormat: this.els.rsaDataFormat.value
             };
         }
 
@@ -212,7 +355,7 @@ export class AppController {
     }
 
     showAbout() {
-        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий, DES");
+        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий, DES, RSA");
     }
 
     exitSystem() {

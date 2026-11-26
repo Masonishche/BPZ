@@ -114,3 +114,167 @@ textarea { width: 100%; height: 300px; padding: 10px; border: 1px solid var(--bo
     .sym-settings { grid-template-columns: 1fr; }
     .sym-field.sym-wide, .sym-footer { grid-column: span 1; }
 }
+
+/* ============================================================
+   Лабораторна 5: RSA
+   ============================================================ */
+:root { --rsa-accent: #198754; --rsa-bg: #f2faf5; --rsa-border: #bfe3cc; --rsa-private: #b02a37; }
+
+.rsa-settings {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 15px;
+    background: var(--rsa-bg);
+    border: 1px solid var(--rsa-border);
+    border-left: 4px solid var(--rsa-accent);
+    border-radius: 6px;
+}
+
+.rsa-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rsa-field label { font-size: 12px; font-weight: bold; color: #444; }
+
+.rsa-settings select, .rsa-settings input[type="text"],
+.rsa-dialog select, .rsa-dialog input[type="text"] {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    background: white;
+    box-sizing: border-box;
+    width: 100%;
+}
+.rsa-settings input[type="text"], .rsa-dialog input[type="text"] { font-family: monospace; }
+.rsa-settings select:focus, .rsa-settings input[type="text"]:focus,
+.rsa-dialog select:focus, .rsa-dialog input[type="text"]:focus {
+    outline: none;
+    border-color: var(--rsa-accent);
+    box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.2);
+}
+
+.rsa-public input[type="text"] { border-left: 3px solid var(--rsa-accent); }
+.rsa-private input[type="text"] { border-left: 3px solid var(--rsa-private); }
+
+.rsa-footer {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.rsa-info {
+    font-size: 12px;
+    color: var(--rsa-accent);
+    background: white;
+    border: 1px dashed var(--rsa-border);
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+.rsa-secondary-btn {
+    background: white;
+    color: var(--rsa-accent);
+    border: 1px solid var(--rsa-accent);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+.rsa-secondary-btn:hover { background: var(--rsa-accent); color: white; }
+
+.controls:has(.rsa-settings[style*="grid"]) { flex-wrap: wrap; }
+
+/* ---------- Діалог формування ключів ---------- */
+.rsa-dialog {
+    width: min(760px, 94vw);
+    max-height: 90vh;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+.rsa-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.rsa-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--rsa-accent);
+    color: white;
+}
+.rsa-dialog-header h2 { font-size: 18px; font-weight: bold; }
+.rsa-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.rsa-dialog-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+.rsa-panel {
+    border: 1px solid var(--rsa-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: var(--rsa-bg);
+}
+.rsa-panel h3 { font-size: 14px; font-weight: bold; margin-bottom: 10px; color: #2b2b2b; }
+.rsa-panel-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.rsa-panel-row .rsa-field { flex: 1; min-width: 140px; }
+.rsa-dialog .action-btn { background: var(--rsa-accent); }
+.rsa-dialog .action-btn:hover { background: #146c43; }
+.rsa-dialog .action-btn:disabled { background: #9cbfac; cursor: not-allowed; }
+
+.rsa-result { background: white; border-radius: 4px; }
+.rsa-placeholder { color: #777; font-size: 13px; padding: 8px; }
+.rsa-error {
+    color: var(--rsa-private);
+    background: #fdecee;
+    border: 1px solid #f5c2c7;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+.rsa-table { width: 100%; font-size: 13px; }
+.rsa-table th, .rsa-table td {
+    border: 1px solid #e3e3e3;
+    padding: 6px 8px;
+    vertical-align: top;
+    text-align: left;
+}
+.rsa-table th { width: 38%; background: #fafafa; font-weight: bold; }
+.rsa-table th small { display: block; font-weight: normal; color: #777; font-size: 11px; }
+.rsa-table td { font-family: monospace; word-break: break-all; }
+
+.rsa-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.rsa-key {
+    font-family: monospace;
+    font-size: 13px;
+    word-break: break-all;
+    padding: 10px;
+    border-radius: 4px;
+}
+.rsa-key strong { font-family: Arial, sans-serif; }
+.rsa-key-public { background: #e8f5ee; border-left: 4px solid var(--rsa-accent); }
+.rsa-key-private { background: #fbeaec; border-left: 4px solid var(--rsa-private); }
+
+.rsa-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #eee;
+}
+
+@media (max-width: 700px) {
+    .rsa-settings, .rsa-keys { grid-template-columns: 1fr; }
+    .rsa-footer { grid-column: span 1; }
+}
