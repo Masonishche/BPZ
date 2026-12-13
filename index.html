@@ -32,6 +32,7 @@
                 <option value="book">Книжковий шифр (Лабораторна 3)</option>
                 <option value="des">Шифр DES (Лабораторна 4)</option>
                 <option value="rsa">Шифр RSA (Лабораторна 5)</option>
+                <option value="rsasign">ЕЦП RSA (Лабораторна 6)</option>
             </select>
         </div>
 
@@ -159,6 +160,33 @@
                 </div>
             </div>
 
+            <!-- БЛОК НАЛАШТУВАНЬ: ЕЦП RSA (за замовчуванням прихований) -->
+            <div id="sigSettings" class="sig-settings" style="display: none;">
+                <div class="sig-field">
+                    <label for="sigFormat">Формат підпису:</label>
+                    <select id="sigFormat">
+                        <option value="base64">Base64</option>
+                        <option value="hex">HEX</option>
+                    </select>
+                </div>
+                <div class="sig-field">
+                    <span class="sig-label">Закритий ключ (для підписування):</span>
+                    <span id="sigPrivateStatus" class="sig-status"></span>
+                </div>
+                <div class="sig-field sig-wide">
+                    <label for="sigPublicKey">Відкритий ключ (XML, для перевірки):</label>
+                    <textarea id="sigPublicKey" class="sig-textarea" spellcheck="false"></textarea>
+                </div>
+                <div class="sig-field sig-wide">
+                    <label for="sigSignature">Цифровий підпис:</label>
+                    <textarea id="sigSignature" class="sig-textarea" spellcheck="false" placeholder="Підпис з'явиться тут після підписування або вставте отриманий підпис для перевірки"></textarea>
+                </div>
+                <div class="sig-footer">
+                    <span id="sigInfo" class="sig-info">SHA-1 + RSA (PKCS#1 v1.5): підпис — закритим ключем (d, n), перевірка — відкритим (e, n)</span>
+                    <button type="button" id="btnSigKeys" class="sig-secondary-btn">Сформувати ключі…</button>
+                </div>
+            </div>
+
             <!-- КНОПКИ ДІЙ -->
             <div style="margin-left: auto; display: flex; gap: 10px; margin-top: 10px;">
                 <button class="action-btn" id="btnEncrypt">Зашифрувати</button>
@@ -234,6 +262,51 @@
 
         <div class="rsa-dialog-footer">
             <button type="button" id="btnRsaApply" class="action-btn" disabled>Застосувати ключі</button>
+        </div>
+    </dialog>
+
+    <!-- ДІАЛОГ ФОРМУВАННЯ КЛЮЧІВ ЕЦП RSA -->
+    <dialog id="sigKeyDialog" class="sig-dialog">
+        <div class="sig-dialog-header">
+            <h2>Формування ключів ЕЦП RSA</h2>
+            <button type="button" id="btnSigClose" class="sig-close" title="Закрити">&times;</button>
+        </div>
+
+        <div class="sig-dialog-body">
+            <section class="sig-panel">
+                <h3>1. Згенерувати нову пару ключів</h3>
+                <div class="sig-panel-row">
+                    <div class="sig-field">
+                        <label for="sigBits">Довжина ключа:</label>
+                        <select id="sigBits">
+                            <option value="512">512 біт</option>
+                            <option value="1024" selected>1024 біти</option>
+                            <option value="2048">2048 біт</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btnSigGenerate" class="action-btn">Згенерувати</button>
+                </div>
+            </section>
+
+            <section class="sig-panel">
+                <h3>2. Або імпортувати ключ з XML (формат .NET)</h3>
+                <textarea id="sigImportXml" class="sig-textarea" spellcheck="false" placeholder="&lt;RSAKeyValue&gt;&lt;Modulus&gt;…&lt;/Modulus&gt;&lt;Exponent&gt;…&lt;/Exponent&gt;…&lt;/RSAKeyValue&gt;"></textarea>
+                <div class="sig-panel-row sig-panel-actions">
+                    <button type="button" id="btnSigExample" class="sig-secondary-btn">Ключ з методички</button>
+                    <button type="button" id="btnSigImport" class="action-btn">Імпортувати</button>
+                </div>
+            </section>
+
+            <section class="sig-panel">
+                <h3>Результат</h3>
+                <div id="sigResult" class="sig-result">
+                    <p class="sig-placeholder">Згенеруйте або імпортуйте ключ.</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="sig-dialog-footer">
+            <button type="button" id="btnSigApply" class="action-btn" disabled>Застосувати ключі</button>
         </div>
     </dialog>
 

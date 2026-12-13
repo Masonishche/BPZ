@@ -5,6 +5,7 @@
  */
 import { DESCipher } from './ciphers/DESCipher.js';
 import { RSACipher } from './ciphers/RSACipher.js';
+import { RSASignature } from './ciphers/RSASignature.js';
 
 export class AppController {
     constructor(ciphers) {
@@ -14,6 +15,7 @@ export class AppController {
         this.initDOM();
         this.attachEvents();
         this.attachRsaEvents();
+        this.attachSignatureEvents();
         this.updateAlgorithmUI();
     }
 
@@ -66,7 +68,26 @@ export class AppController {
             btnRsaRandom: document.getElementById('btnRsaRandom'),
             btnRsaApply: document.getElementById('btnRsaApply'),
             btnRsaClose: document.getElementById('btnRsaClose'),
-            rsaResult: document.getElementById('rsaResult')
+            rsaResult: document.getElementById('rsaResult'),
+
+            // Лабораторна 6: ЕЦП RSA
+            sigSettings: document.getElementById('sigSettings'),
+            sigFormat: document.getElementById('sigFormat'),
+            sigPrivateStatus: document.getElementById('sigPrivateStatus'),
+            sigPublicKey: document.getElementById('sigPublicKey'),
+            sigSignature: document.getElementById('sigSignature'),
+            btnSigKeys: document.getElementById('btnSigKeys'),
+            sigKeyDialog: document.getElementById('sigKeyDialog'),
+            btnSigClose: document.getElementById('btnSigClose'),
+            sigBits: document.getElementById('sigBits'),
+            btnSigGenerate: document.getElementById('btnSigGenerate'),
+            sigImportXml: document.getElementById('sigImportXml'),
+            btnSigExample: document.getElementById('btnSigExample'),
+            btnSigImport: document.getElementById('btnSigImport'),
+            sigResult: document.getElementById('sigResult'),
+            btnSigApply: document.getElementById('btnSigApply'),
+            inputLabel: document.querySelector('label[for="inputText"]'),
+            outputLabel: document.querySelector('label[for="outputText"]')
         };
     }
 
@@ -218,6 +239,150 @@ export class AppController {
         }
     }
 
+    /* ================= Лабораторна 6: ЕЦП RSA ================= */
+
+    attachSignatureEvents() {
+        if (!this.els.sigSettings) return;
+        this.defaultTexts = {
+            encrypt: this.els.btnEncrypt.textContent,
+            decrypt: this.els.btnDecrypt.textContent,
+            input: this.els.inputLabel.textContent,
+            output: this.els.outputLabel.textContent
+        };
+
+        // За замовчуванням завантажено ключ і підпис з чисельного прикладу методички
+        this.sigPrivateKey = RSASignature.fromXml(RSASignature.EXAMPLE_KEY_XML);
+        this.sigPendingKey = null;
+        this.els.sigPublicKey.value = RSASignature.toXml(this.sigPrivateKey, false);
+        this.els.sigSignature.value = RSASignature.EXAMPLE_SIGNATURE;
+        this.updatePrivateKeyStatus();
+
+        this.els.btnSigKeys.addEventListener('click', () => this.els.sigKeyDialog.showModal());
+        this.els.btnSigClose.addEventListener('click', () => this.els.sigKeyDialog.close());
+        this.els.btnSigGenerate.addEventListener('click', () => {
+            this.showSignatureKey(RSASignature.generateKeyPair(parseInt(this.els.sigBits.value, 10)));
+        });
+        this.els.btnSigExample.addEventListener('click', () => {
+            this.els.sigImportXml.value = RSASignature.EXAMPLE_KEY_XML;
+        });
+        this.els.btnSigImport.addEventListener('click', () => {
+            try {
+                this.showSignatureKey(RSASignature.fromXml(this.els.sigImportXml.value));
+            } catch (error) {
+                this.sigPendingKey = null;
+                this.els.btnSigApply.disabled = true;
+                const p = document.createElement('p');
+                p.className = 'sig-error';
+                p.textContent = error.message;
+                this.els.sigResult.replaceChildren(p);
+            }
+        });
+        this.els.btnSigApply.addEventListener('click', () => this.applySignatureKey());
+
+        // Перетворення вже введеного підпису при зміні формату Base64 <-> HEX
+        let previousFormat = this.els.sigFormat.value;
+        this.els.sigFormat.addEventListener('change', () => {
+            const cipher = this.ciphers.rsasign;
+            try {
+                const bytes = cipher.parseSignature(this.els.sigSignature.value, previousFormat);
+                this.els.sigSignature.value = cipher.formatSignature(bytes, this.els.sigFormat.value);
+            } catch { /* поле порожнє або некоректне — залишаємо як є */ }
+            previousFormat = this.els.sigFormat.value;
+        });
+    }
+
+    showSignatureKey(key) {
+        this.sigPendingKey = key;
+        this.els.btnSigApply.disabled = false;
+
+        const rows = [
+            ['Довжина ключа', `${RSACipher.bitLength(key.n)} біт`],
+            ['n (модуль)', key.n.toString()],
+            ['e (відкрита експонента)', key.e.toString()],
+            ['d (закрита експонента)', key.d ? key.d.toString() : 'немає — ключ лише для перевірки підпису']
+        ];
+        const table = document.createElement('table');
+        table.className = 'sig-table';
+        for (const [name, value] of rows) {
+            const tr = table.insertRow();
+            const th = document.createElement('th');
+            th.textContent = name;
+            tr.appendChild(th);
+            tr.insertCell().textContent = value;
+        }
+
+        const makeKeyBox = (title, cls, xml) => {
+            const box = document.createElement('div');
+            box.className = `sig-key ${cls}`;
+            const strong = document.createElement('strong');
+            strong.textContent = title;
+            const area = document.createElement('textarea');
+            area.readOnly = true;
+            area.className = 'sig-textarea';
+            area.value = xml;
+            box.append(strong, area);
+            return box;
+        };
+        const keys = document.createElement('div');
+        keys.className = 'sig-keys';
+        keys.append(makeKeyBox('Відкритий ключ — ToXmlString(false)', 'sig-key-public', RSASignature.toXml(key, false)));
+        if (key.d) keys.append(makeKeyBox('Закритий ключ — ToXmlString(true)', 'sig-key-private', RSASignature.toXml(key, true)));
+
+        this.els.sigResult.replaceChildren(table, keys);
+    }
+
+    applySignatureKey() {
+        if (!this.sigPendingKey) return;
+        this.sigPrivateKey = this.sigPendingKey.d ? this.sigPendingKey : null;
+        this.els.sigPublicKey.value = RSASignature.toXml(this.sigPendingKey, false);
+        this.els.sigSignature.value = '';
+        this.els.sigKeyDialog.close();
+        this.updatePrivateKeyStatus();
+    }
+
+    updatePrivateKeyStatus() {
+        const el = this.els.sigPrivateStatus;
+        if (this.sigPrivateKey) {
+            el.textContent = `завантажено, ${RSACipher.bitLength(this.sigPrivateKey.n)} біт`;
+            el.classList.remove('is-missing');
+        } else {
+            el.textContent = 'немає — підписування недоступне';
+            el.classList.add('is-missing');
+        }
+    }
+
+    /** Підписування (action = 'encrypt') або перевірка підпису (action = 'decrypt') */
+    processSignature(action, text) {
+        const cipher = this.ciphers.rsasign;
+        const format = this.els.sigFormat.value;
+        this.els.output.classList.remove('sig-valid', 'sig-invalid');
+        try {
+            if (action === 'encrypt') {
+                const result = cipher.encrypt(text, { privateKey: this.sigPrivateKey, format });
+                this.els.sigSignature.value = result.signature;
+                this.els.output.value = result.report;
+            } else {
+                const publicKey = RSASignature.fromXml(this.els.sigPublicKey.value);
+                const result = cipher.decrypt(text, { publicKey, signature: this.els.sigSignature.value, format });
+                this.els.output.value = result.report;
+                this.els.output.classList.add(result.valid ? 'sig-valid' : 'sig-invalid');
+            }
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    /** Підписи кнопок і полів: для ЕЦП — «Підписати / Перевірити підпис» */
+    updateActionLabels() {
+        if (!this.defaultTexts) return;
+        const isSign = this.currentAlgorithm === 'rsasign';
+        this.els.btnEncrypt.textContent = isSign ? 'Підписати' : this.defaultTexts.encrypt;
+        this.els.btnDecrypt.textContent = isSign ? 'Перевірити підпис' : this.defaultTexts.decrypt;
+        this.els.inputLabel.textContent = isSign ? 'Повідомлення:' : this.defaultTexts.input;
+        this.els.outputLabel.textContent = isSign ? 'Результат (геш, підпис, перевірка):' : this.defaultTexts.output;
+        if (!isSign) this.els.output.classList.remove('sig-valid', 'sig-invalid');
+    }
+
     /** Підказка про розміри ключа/блоку та блокування IV для режиму ECB */
     updateSymmetricInfo() {
         const isEcb = this.els.symMode.value === 'ECB';
@@ -235,6 +400,8 @@ export class AppController {
         if (this.els.bookSettings) this.els.bookSettings.style.display = 'none';
         if (this.els.desSettings) this.els.desSettings.style.display = 'none';
         if (this.els.rsaSettings) this.els.rsaSettings.style.display = 'none';
+        if (this.els.sigSettings) this.els.sigSettings.style.display = 'none';
+        this.updateActionLabels();
 
         if (this.currentAlgorithm === 'caesar') {
             this.els.caesarSettings.style.display = 'flex';
@@ -248,6 +415,8 @@ export class AppController {
         } else if (this.currentAlgorithm === 'rsa' && this.els.rsaSettings) {
             this.els.rsaSettings.style.display = 'grid';
             this.updateRsaInfo();
+        } else if (this.currentAlgorithm === 'rsasign' && this.els.sigSettings) {
+            this.els.sigSettings.style.display = 'grid';
         }
     }
 
@@ -255,6 +424,11 @@ export class AppController {
         const text = this.els.input.value;
         if (!text) {
             alert("Будь ласка, введіть текст або відкрийте файл.");
+            return;
+        }
+
+        if (this.currentAlgorithm === 'rsasign') {
+            this.processSignature(action, text);
             return;
         }
 
@@ -355,7 +529,7 @@ export class AppController {
     }
 
     showAbout() {
-        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий, DES, RSA");
+        alert("Розробник: Студент групи ТВ-33 Чернявський Максим\nДисципліна: Безпека програмного забезпечення\nПідтримувані алгоритми: Цезар, Тритеміус, Книжковий, DES, RSA, ЕЦП RSA");
     }
 
     exitSystem() {

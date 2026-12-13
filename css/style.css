@@ -278,3 +278,161 @@ textarea { width: 100%; height: 300px; padding: 10px; border: 1px solid var(--bo
     .rsa-settings, .rsa-keys { grid-template-columns: 1fr; }
     .rsa-footer { grid-column: span 1; }
 }
+
+/* ============================================================
+   Лабораторна 6: ЕЦП RSA
+   ============================================================ */
+:root { --sig-accent: #3949ab; --sig-bg: #f3f4fc; --sig-border: #c8cdef; --sig-ok: #198754; --sig-bad: #b02a37; }
+
+.sig-settings {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 15px;
+    background: var(--sig-bg);
+    border: 1px solid var(--sig-border);
+    border-left: 4px solid var(--sig-accent);
+    border-radius: 6px;
+}
+.sig-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sig-field.sig-wide { grid-column: span 2; }
+.sig-field label, .sig-label { font-size: 12px; font-weight: bold; color: #444; }
+
+.sig-settings select, .sig-dialog select {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    background: white;
+}
+.sig-textarea {
+    height: 64px;
+    padding: 7px 8px;
+    font-size: 12px;
+    font-family: monospace;
+    word-break: break-all;
+    resize: vertical;
+}
+.sig-settings select:focus, .sig-dialog select:focus, .sig-textarea:focus {
+    outline: none;
+    border-color: var(--sig-accent);
+    box-shadow: 0 0 0 2px rgba(57, 73, 171, 0.2);
+}
+
+.sig-status {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    background: #e8f5ee;
+    color: var(--sig-ok);
+    border: 1px solid #bfe3cc;
+}
+.sig-status.is-missing { background: #fbeaec; color: var(--sig-bad); border-color: #f5c2c7; }
+
+.sig-footer {
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.sig-info {
+    font-size: 12px;
+    color: var(--sig-accent);
+    background: white;
+    border: 1px dashed var(--sig-border);
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+.sig-secondary-btn {
+    background: white;
+    color: var(--sig-accent);
+    border: 1px solid var(--sig-accent);
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+.sig-secondary-btn:hover { background: var(--sig-accent); color: white; }
+
+.controls:has(.sig-settings[style*="grid"]) { flex-wrap: wrap; }
+
+/* Результат перевірки підпису */
+#outputText.sig-valid { border: 2px solid var(--sig-ok); background: #f2faf5; }
+#outputText.sig-invalid { border: 2px solid var(--sig-bad); background: #fdf2f3; }
+
+/* ---------- Діалог формування ключів ЕЦП ---------- */
+.sig-dialog {
+    width: min(780px, 94vw);
+    max-height: 90vh;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+.sig-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.sig-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--sig-accent);
+    color: white;
+}
+.sig-dialog-header h2 { font-size: 18px; font-weight: bold; }
+.sig-close { background: none; border: none; color: white; font-size: 26px; line-height: 1; cursor: pointer; }
+
+.sig-dialog-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.sig-panel {
+    border: 1px solid var(--sig-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: var(--sig-bg);
+}
+.sig-panel h3 { font-size: 14px; font-weight: bold; margin-bottom: 10px; color: #2b2b2b; }
+.sig-panel-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.sig-panel-row .sig-field { flex: 1; min-width: 160px; }
+.sig-panel-actions { justify-content: flex-end; margin-top: 8px; }
+.sig-dialog .action-btn { background: var(--sig-accent); }
+.sig-dialog .action-btn:hover { background: #283593; }
+.sig-dialog .action-btn:disabled { background: #a5acd6; cursor: not-allowed; }
+
+.sig-result { background: white; border-radius: 4px; }
+.sig-placeholder { color: #777; font-size: 13px; padding: 8px; }
+.sig-error {
+    color: var(--sig-bad);
+    background: #fdecee;
+    border: 1px solid #f5c2c7;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 13px;
+}
+.sig-table { width: 100%; font-size: 13px; }
+.sig-table th, .sig-table td { border: 1px solid #e3e3e3; padding: 6px 8px; vertical-align: top; text-align: left; }
+.sig-table th { width: 30%; background: #fafafa; font-weight: bold; }
+.sig-table td { font-family: monospace; font-size: 12px; word-break: break-all; }
+
+.sig-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.sig-key { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 4px; font-size: 13px; }
+.sig-key .sig-textarea { height: 90px; background: white; }
+.sig-key-public { background: #e8f5ee; border-left: 4px solid var(--sig-ok); }
+.sig-key-private { background: #fbeaec; border-left: 4px solid var(--sig-bad); }
+
+.sig-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #eee;
+}
+
+@media (max-width: 700px) {
+    .sig-settings, .sig-keys { grid-template-columns: 1fr; }
+    .sig-field.sig-wide, .sig-footer { grid-column: span 1; }
+}

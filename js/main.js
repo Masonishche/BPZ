@@ -4,6 +4,7 @@ import { TrithemiusCipher } from './ciphers/TrithemiusCipher.js';
 import { BookCipher } from './ciphers/BookCipher.js';
 import { DESCipher } from './ciphers/DESCipher.js';
 import { RSACipher } from './ciphers/RSACipher.js';
+import { RSASignature } from './ciphers/RSASignature.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const availableCiphers = {
@@ -11,7 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
         trithemius: new TrithemiusCipher(),
         book: new BookCipher(),
         des: new DESCipher(),
-        rsa: new RSACipher()
+        rsa: new RSACipher(),
+        rsasign: new RSASignature()
     };
     const app = new AppController(availableCiphers);
 });
